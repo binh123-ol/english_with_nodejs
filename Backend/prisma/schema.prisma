@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId              String?   @unique // ID mapping từ MySQL (nếu cần giữ lại)
+  username            String
+  email               String    @unique
+  hashedPassword      String
+  levelTarget         Int?
+  currentLevel        Int       @default(0)
+  learningStreak      Int       @default(0)
+  totalXP             Int       @default(0)
+  assessmentCompleted Boolean   @default(false)
+  lastActivityDate    DateTime?
+  createdAt           DateTime  @default(now())
+
+  roleIds             String[]  @db.ObjectId
+  roles               Role[]    @relation(fields: [roleIds], references: [id])
+
+  levelAssessments    LevelAssessment[]
+  userProgresses      UserProgress[]
+
+  @@map("users")
+}
+
+model Role {
+  id                  String    @id @default(auto()) @map("_id") @db.ObjectId
+  name                String    @unique
+
+  userIds             String[]  @db.ObjectId
+  users               User[]    @relation(fields: [userIds], references: [id])
+
+  @@map("roles")
+}
+
+model Lesson {
+  id                        String    @id @default(auto()) @map("_id") @db.ObjectId
+  lessonId                  String?   @unique // old lesson_id
+  title                     String
+  lessonType                String    // GRAMMAR, VOCABULARY, LISTENING, READING, WRITING, SPEAKING
+  level                     Int       // 0-5
+  description               String?
+  content                   String?
+  estimatedDurationMinutes  Int?
+  xpReward                  Int       @default(10)
+  difficultyLevel           String    // EASY, MEDIUM, HARD
+  orderIndex                Int?
+  isActive                  Boolean   @default(true)
+
+  userProgresses            UserProgress[]
+
+  @@map("lessons")
+}
+
+model LevelAssessment {
+  id                String    @id @default(auto()) @map("_id") @db.ObjectId
+  assessmentId      String?   @unique // old assessment_id
+  
+  userId            String    @db.ObjectId
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  listeningScore    Float?
+  readingScore      Float?
+  writingScore      Float?
+  speakingScore     Float?
+  grammarScore      Float?
+  vocabularyScore   Float?
+  overallLevel      Int?
+  overallScore      Float?
+  completedAt       DateTime?
+  createdAt         DateTime  @default(now())
+
+  @@map("level_assessments")
+}
+
+model UserProgress {
+  id                  String    @id @default(auto()) @map("_id") @db.ObjectId
+  progressId          String?   @unique // old progress_id
+
+  userId              String    @db.ObjectId
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  lessonId            String?   @db.ObjectId
+  lesson              Lesson?   @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+
+  progressType        String    // LESSON, GAME, CONVERSATION, ASSESSMENT
+  referenceId         String?   // old generic reference
+  progressPercentage  Int       @default(0)
+  accuracyPercentage  Int?
+  status              String    // NOT_STARTED, IN_PROGRESS, COMPLETED
+  xpEarned            Int       @default(0)
+
+  lastAccessedAt      DateTime?
+  completedAt         DateTime?
+  createdAt           DateTime  @default(now())
+
+  @@map("user_progress")
+}

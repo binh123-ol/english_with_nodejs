@@ -1,0 +1,380 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-gray-200;
+  }
+  body {
+    @apply bg-gray-50 text-gray-900;
+  }
+  
+  :root {
+    /* Game-specific color palette */
+    --game-word-match: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --game-flashcard: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --game-spelling: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    --game-quiz: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    --game-puzzle: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    
+    /* Success/Error colors */
+    --color-success: #10b981;
+    --color-error: #ef4444;
+    --color-warning: #f59e0b;
+    --color-info: #3b82f6;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-all duration-300;
+  }
+  .btn-primary {
+    @apply bg-primary-600 text-white hover:bg-primary-700 hover:shadow-lg transform hover:-translate-y-0.5;
+  }
+  .btn-secondary {
+    @apply bg-gray-200 text-gray-900 hover:bg-gray-300;
+  }
+  .card {
+    @apply bg-white rounded-lg shadow-md p-6 transition-all duration-300;
+  }
+  .input {
+    @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all duration-200;
+  }
+  
+  /* Game Card Styles */
+  .game-card {
+    @apply bg-white rounded-2xl shadow-lg p-6 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 cursor-pointer;
+  }
+  
+  .game-card-word-match {
+    @apply border-2 border-transparent hover:border-purple-400;
+    background: linear-gradient(white, white) padding-box,
+                linear-gradient(135deg, #667eea 0%, #764ba2 100%) border-box;
+  }
+  
+  .game-card-flashcard {
+    @apply border-2 border-transparent hover:border-pink-400;
+    background: linear-gradient(white, white) padding-box,
+                linear-gradient(135deg, #f093fb 0%, #f5576c 100%) border-box;
+  }
+  
+  .game-card-spelling {
+    @apply border-2 border-transparent hover:border-cyan-400;
+    background: linear-gradient(white, white) padding-box,
+                linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) border-box;
+  }
+  
+  .game-card-quiz {
+    @apply border-2 border-transparent hover:border-green-400;
+    background: linear-gradient(white, white) padding-box,
+                linear-gradient(135deg, #43e97b 0%, #38f9d7 100%) border-box;
+  }
+  
+  .game-card-puzzle {
+    @apply border-2 border-transparent hover:border-yellow-400;
+    background: linear-gradient(white, white) padding-box,
+                linear-gradient(135deg, #fa709a 0%, #fee140 100%) border-box;
+  }
+  
+  /* Glassmorphism */
+  .glass {
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  
+  .glass-dark {
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  
+  /* Game Answer Cards */
+  .answer-card {
+    @apply bg-white rounded-xl p-4 border-2 border-gray-200 transition-all duration-300 cursor-pointer hover:shadow-md;
+  }
+  
+  /* Answer Card Correct/Wrong states */
+  .answer-card-correct {
+    @apply border-green-500 bg-green-50;
+  }
+  .answer-card-wrong {
+    @apply border-red-500 bg-red-50;
+  }
+
+  /* Rich Text Content (Quill-like) */
+  .ql-editor {
+    @apply break-words leading-relaxed;
+    min-height: auto;
+  }
+  .ql-editor p {
+    @apply mb-0; /* Match standard paragraph behavior in Quill */
+  }
+  .ql-editor p:not(:last-child) {
+    @apply mb-3;
+  }
+  .ql-editor h1 {
+    @apply text-3xl font-bold mb-4 mt-6;
+  }
+  .ql-editor h2 {
+    @apply text-2xl font-bold mb-3 mt-5;
+  }
+  .ql-editor h3 {
+    @apply text-xl font-bold mb-2 mt-4;
+  }
+  .ql-editor ul {
+    @apply list-disc list-inside mb-4 ml-4;
+  }
+  .ql-editor ol {
+    @apply list-decimal list-inside mb-4 ml-4;
+  }
+  .ql-editor blockquote {
+    @apply border-l-4 border-gray-300 pl-4 italic my-4;
+  }
+  .ql-editor a {
+    @apply text-primary-600 underline hover:text-primary-800;
+  }
+  .ql-editor img {
+    @apply rounded-lg shadow-sm max-w-full h-auto my-4;
+  }
+  .ql-editor strong {
+    @apply font-bold;
+  }
+  .ql-editor em {
+    @apply italic;
+  }
+  .ql-editor u {
+    @apply underline;
+  }
+  
+  /* Quill Alignment classes */
+  .ql-align-center {
+    text-align: center !important;
+  }
+  .ql-align-right {
+    text-align: right !important;
+  }
+  .ql-align-justify {
+    text-align: justify !important;
+  }
+
+  /* Quill Font Sizes */
+  .ql-size-small {
+    font-size: 0.75em !important;
+  }
+  .ql-size-large {
+    font-size: 1.5em !important;
+  }
+  .ql-size-huge {
+    font-size: 2.5em !important;
+  }
+  
+  .answer-card-selected {
+    @apply border-blue-500 bg-blue-50 shadow-md;
+  }
+  
+  /* Drag and Drop */
+  .draggable {
+    @apply cursor-move transition-all duration-200;
+  }
+  
+  .draggable:active {
+    @apply opacity-50 scale-95;
+  }
+  
+  .drop-zone {
+    @apply border-2 border-dashed border-gray-300 rounded-lg p-4 transition-all duration-200;
+  }
+  
+  .drop-zone-active {
+    @apply border-blue-500 bg-blue-50;
+  }
+  
+  .drop-zone-filled {
+    @apply border-green-500 bg-green-50;
+  }
+  
+  /* Flashcard */
+  .flashcard {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+    cursor: pointer;
+  }
+  
+  .flashcard.flipped {
+    transform: rotateY(180deg);
+  }
+  
+  .flashcard-front,
+  .flashcard-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    @apply rounded-2xl shadow-xl flex items-center justify-center p-8;
+  }
+  
+  .flashcard-front {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    @apply text-white;
+  }
+  
+  .flashcard-back {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    @apply text-white;
+    transform: rotateY(180deg);
+  }
+  
+  /* Progress Bar */
+  .progress-bar {
+    @apply w-full h-2 bg-gray-200 rounded-full overflow-hidden;
+  }
+  
+  .progress-bar-fill {
+    @apply h-full bg-gradient-to-r from-blue-500 to-purple-600 transition-all duration-500 ease-out;
+  }
+  
+  /* Score Display */
+  .score-display {
+    @apply text-6xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent;
+  }
+}
+
+@layer utilities {
+  /* Gradient Backgrounds */
+  .bg-gradient-word-match {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  
+  .bg-gradient-flashcard {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  }
+  
+  .bg-gradient-spelling {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  }
+  
+  .bg-gradient-quiz {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  }
+  
+  .bg-gradient-puzzle {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  }
+}
+
+/* Keyframe Animations */
+@keyframes flip {
+  0% {
+    transform: rotateY(0);
+  }
+  100% {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-10px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes pulse-success {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes confetti {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* Animation Classes */
+.animate-flip {
+  animation: flip 0.6s ease-in-out;
+}
+
+.animate-shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+.animate-bounce {
+  animation: bounce 0.5s ease-in-out;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.animate-slideInRight {
+  animation: slideInRight 0.5s ease-out;
+}
+
+/* Chatbot Button Animation */
+@keyframes bounce-slow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-bounce-slow {
+  animation: bounce-slow 3s ease-in-out infinite;
+}
