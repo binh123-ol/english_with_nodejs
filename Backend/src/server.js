@@ -37,6 +37,10 @@ import fileRoutes from './routes/fileRoutes.js';
 import assessmentRoutes from './routes/assessmentRoutes.js';
 import speechRoutes from './routes/speechRoutes.js';
 import sessionRoutes from './routes/sessionRoutes.js';
+import subLessonRoutes from './routes/subLessonRoutes.js';
+import sectionRoutes from './routes/sectionRoutes.js';
+import questionRoutes from './routes/questionRoutes.js';
+import optionRoutes from './routes/optionRoutes.js';
 
 // Basic route
 app.get('/api/health', (req, res) => {
@@ -56,6 +60,10 @@ app.use('/api/files', fileRoutes);
 app.use('/api/assessments', assessmentRoutes);
 app.use('/api/speech', speechRoutes);
 app.use('/api/sessions', sessionRoutes);
+app.use('/api/sub-lessons', subLessonRoutes);
+app.use('/api/sections', sectionRoutes);
+app.use('/api/questions', questionRoutes);
+app.use('/api/options', optionRoutes);
 
 // Database connection
 const PORT = process.env.PORT || 5000;

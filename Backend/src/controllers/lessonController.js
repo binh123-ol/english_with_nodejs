@@ -1,7 +1,9 @@
 import Lesson from '../models/Lesson.js';
 import LearningPath from '../models/LearningPath.js';
 import UserProgress from '../models/UserProgress.js';
+import User from '../models/User.js';
 import * as analyticsService from '../services/analyticsService.js';
+
 import * as recommendationService from '../services/recommendationService.js';
 import { v4 as uuidv4 } from 'uuid';
 import mongoose from 'mongoose';
@@ -95,46 +97,62 @@ export const startLesson = async (req, res) => {
 export const completeLesson = async (req, res) => {
   try {
     const { userId, lessonId } = req.params;
-    const { accuracyPercentage } = req.query;
+    const accuracyPercentage = parseFloat(req.query.accuracyPercentage || 0);
 
-    let actualLessonId = lessonId;
-    if (!mongoose.Types.ObjectId.isValid(lessonId)) {
-      const l = await Lesson.findOne({ lessonId });
-      if (l) actualLessonId = l._id;
+    // Resolve Lesson ID
+    let lesson = null;
+    if (mongoose.Types.ObjectId.isValid(lessonId)) {
+      lesson = await Lesson.findById(lessonId);
+    } else {
+      lesson = await Lesson.findOne({ lessonId });
     }
-    let actualUserId = userId;
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
-      actualUserId = req.user ? req.user._id : userId;
-    }
-
-    const lesson = await Lesson.findById(actualLessonId);
     if (!lesson) return res.status(404).json({ message: 'Lesson not found' });
 
+    // Resolve User ID
+    let user = null;
+    if (mongoose.Types.ObjectId.isValid(userId)) {
+      user = await User.findById(userId);
+    } else {
+      // Check if req.user is populated or find by custom userId field
+      user = req.user || await User.findOne({ userId });
+    }
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
     const path = await LearningPath.findOneAndUpdate(
-      { user: actualUserId, lesson: actualLessonId },
+      { user: user._id, lesson: lesson._id },
       { status: 'COMPLETED', progressPercentage: 100, completedAt: new Date() },
       { new: true, upsert: true }
     );
 
+    const xpEarned = lesson.xpReward || 10;
+
     await UserProgress.findOneAndUpdate(
-      { user: actualUserId, referenceId: actualLessonId, progressType: 'LESSON' },
+      { user: user._id, referenceId: lesson._id, progressType: 'LESSON' },
       { 
         status: 'COMPLETED', 
         progressPercentage: 100, 
         accuracyPercentage,
-        xpEarned: lesson.xpReward || 10,
-        completedAt: new Date() 
+        xpEarned: xpEarned,
+        completedAt: new Date(),
+        lastAccessedAt: new Date()
       },
       { new: true, upsert: true }
     );
 
-    await analyticsService.updateDailyStatistics(actualUserId, 'LESSON', lesson.xpReward || 10, 15);
+    // Update daily stats and total XP
+    try {
+      await analyticsService.updateDailyStatistics(user._id, 'LESSON', xpEarned, 15);
+    } catch (err) {
+      console.error(`[LessonController] Failed to update analytics: ${err.message}`);
+    }
 
     res.json(path);
   } catch (error) {
+    console.error('[LessonController] Error in completeLesson:', error);
     res.status(500).json({ message: error.message });
   }
 };
+
 
 export const updateProgress = async (req, res) => {
   try {

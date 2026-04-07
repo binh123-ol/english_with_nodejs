@@ -26,7 +26,7 @@ export const generateLearningPath = async (userId) => {
     .sort((a, b) => (a.lessonType || '').localeCompare(b.lessonType || '') || (a.difficultyLevel || '').localeCompare(b.difficultyLevel || ''))
     .slice(0, 20);
 
-  const existingPaths = await LearningPath.find({ user: dbUserId }).sort({ recommendedOrder: 1 });
+  const existingPaths = await LearningPath.find({ user: dbUserId }).sort({ recommendedOrder: 1 }).populate('lesson').populate('exam');
   if (existingPaths.length > 0) return existingPaths;
 
   const paths = [];
