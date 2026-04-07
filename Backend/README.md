@@ -54,18 +54,30 @@ Dự án này là hệ thống học tiếng Anh (English Learning Platform) đ�
    mkdir uploads
    ```
 
+## 🏗️ Hướng dẫn Seed dữ liệu mẫu
+
+Dự án cung cấp các script để chuẩn bị dữ liệu mẫu ban đầu (IELTS-style). **Lưu ý: Các script này có thể xóa bớt các dữ liệu cũ cùng loại để cấu trúc lại.**
+
+1. **Seed Bài học & Đề thi đầy đủ (A1 -> C2):**
+   ```bash
+   node seed-demo-data.js
+   ```
+
+2. **Seed Trò chơi (A2, B1, B2 - Word Match, Flashcard, Quiz, etc.):**
+   ```bash
+   node seed-games.js
+   ```
+
+3. **Seed Câu hỏi ôn tập & Đề thi phụ:**
+   ```bash
+   node seed-questions.js
+   ```
+
 ## 🏃 Cách chạy dự án
-
-- **Chế độ phát triển (Development):**
-  Dự án sử dụng cơ chế `--watch` nguyên bản của Node.js giúp tự động tải lại server khi có thay đổi code.
-  ```bash
-  npm run dev
-  ```
-
-- **Chế độ thực thi (Production):**
-  ```bash
-  npm start
-  ```
+... (phần trước)
+   ```bash
+   npm run dev
+   ```
 
 ## 📂 Cấu trúc thư mục
 ```text
