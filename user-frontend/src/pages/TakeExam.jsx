@@ -205,7 +205,8 @@ export default function TakeExam() {
 
   const handleFinishExam = async () => {
     try {
-      const response = await api.post(`/sessions/${sessionId}/finish`)
+      const response = await api.post(`/sessions/${sessionId}/finish`, {})
+
       const sessionData = response.data
       
       // Fetch answers to calculate total questions

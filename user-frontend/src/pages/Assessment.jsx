@@ -129,7 +129,8 @@ export default function Assessment() {
         console.log('No existing assessment found, creating new one')
       }
       
-      const response = await axios.post(`/assessments/users/${user.userId}`)
+      const response = await axios.post(`/assessments/users/${user.userId}`, {})
+
       setAssessment(response.data)
       
       // Load questions

@@ -26,14 +26,22 @@ export default function LessonDetail() {
       navigate('/login')
       return
     }
-    fetchLessonAndDetails()
-    fetchProgress()
+    if (lessonId && lessonId !== 'undefined') {
+      fetchLessonAndDetails()
+      fetchProgress()
+    } else {
+      console.warn('LessonDetail: lessonId is missing or undefined')
+      // Maybe stay on the page until redirected or show error
+    }
   }, [lessonId, user])
 
+
   const fetchLessonAndDetails = async () => {
+    if (!lessonId || lessonId === 'undefined') return;
     try {
       console.log('Fetching lesson details for lessonId:', lessonId)
       const response = await axios.get(`/lessons/${lessonId}`)
+
       console.log('Lesson response:', response.data)
       setLesson(response.data)
 
@@ -105,7 +113,8 @@ export default function LessonDetail() {
   const handleStartLesson = async () => {
     if (!user?.userId) return
     try {
-      await axios.post(`/lessons/users/${user.userId}/start/${lessonId}`)
+      await axios.post(`/lessons/users/${user.userId}/start/${lessonId}`, {})
+
       setProgress(10)
     } catch (error) {
       console.error('Error starting lesson:', error)
@@ -116,9 +125,10 @@ export default function LessonDetail() {
   const handleCompleteLesson = async (accuracy) => {
     if (!user?.userId) return
     try {
-      const response = await axios.post(`/lessons/users/${user.userId}/complete/${lessonId}`, null, {
+      const response = await axios.post(`/lessons/users/${user.userId}/complete/${lessonId}`, {}, {
         params: { accuracyPercentage: accuracy }
       })
+
 
       // Collect all exercises with user answers for review
       const allExercises = Object.values(subLessonExercises).flat()

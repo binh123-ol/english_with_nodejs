@@ -151,7 +151,7 @@ export default function AssessmentManagement() {
     }
     
     try {
-      await api.post(`/assessments/templates/${templateName}`)
+      await api.post(`/assessments/templates/${templateName}`, {})
       alert(`Template "${templateName}" created successfully!`)
       setTemplateName('')
       fetchQuestions()
@@ -160,6 +160,7 @@ export default function AssessmentManagement() {
       alert('Error creating template. Please try again.')
     }
   }
+
 
   const resetQuestionForm = () => {
     setQuestionFormData({

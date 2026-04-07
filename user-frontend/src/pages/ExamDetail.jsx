@@ -33,7 +33,8 @@ export default function ExamDetail() {
 
   const handleStartExam = async () => {
     try {
-      const response = await axios.post(`/sessions?userId=${user.userId}&examId=${examId}`)
+      const response = await axios.post(`/sessions?userId=${user.userId}&examId=${examId}`, {})
+
       navigate(`/dashboard/exams/${examId}/take`, { state: { sessionId: response.data.sessionId } })
     } catch (error) {
       console.error('Error starting exam:', error)

@@ -76,6 +76,10 @@ export default function ConversationChat() {
       return
     }
 
+    if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch(e) {}
+    }
+
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
     const recognition = new SpeechRecognition()
 
@@ -107,13 +111,24 @@ export default function ConversationChat() {
     recognition.onerror = (event) => {
       console.error('Speech recognition error', event.error)
       setIsRecording(false)
+      
+      let msg = ''
       if (event.error === 'no-speech') {
-        setSpeechError('No speech was detected. Please try again.')
+        msg = 'No speech detected. Please check your mic and try again.'
       } else if (event.error === 'not-allowed') {
-        setSpeechError('Microphone access is denied. Please enable it in your browser settings.')
+        msg = 'Microphone access denied.'
+      } else if (event.error === 'network') {
+        msg = 'Network error: Web Speech API requires internet/Google services. Please switch to Chrome or check your connection.'
+      } else if (event.error === 'aborted') {
+          // Normal stop, ignore
+          return;
       } else {
-        setSpeechError('An error occurred with speech recognition. Please try again.')
+        msg = `Speech recognition error: ${event.error}`
       }
+      setSpeechError(msg)
+      
+      // Attempt to re-init after a short delay to reset state
+      setTimeout(initSpeechRecognition, 1000);
     }
 
     recognition.onend = () => {
@@ -131,15 +146,27 @@ export default function ConversationChat() {
       setTranscript('')
       setInterimTranscript('')
       setConfidenceDetails([])
-      setAiReviewFeedback('') // Clear previous AI feedback
+      setAiReviewFeedback('')
+      
+      // Re-init if reference is lost or we want a fresh start
+      if (!recognitionRef.current) initSpeechRecognition();
+      
       try {
         recognitionRef.current?.start()
         setIsRecording(true)
       } catch (e) {
-        setSpeechError('Could not start microphone. Please refresh and try again.')
+        console.error('Start error:', e)
+        // If it was already started, just set state
+        if (e.name === 'InvalidStateError') {
+             setIsRecording(true);
+        } else {
+            setSpeechError('Microphone failed to start. Please click again or refresh.')
+            initSpeechRecognition();
+        }
       }
     }
   }
+
 
   const speakWord = (word) => {
     const utterance = new SpeechSynthesisUtterance(word)
@@ -339,7 +366,8 @@ export default function ConversationChat() {
     if (!confirm('Are you sure you want to end this conversation and see your evaluation?')) return
 
     try {
-      await api.post(`/conversations/${conversationId}/end`)
+      await api.post(`/conversations/${conversationId}/end`, {})
+
       setShowSummary(true)
     } catch (error) {
       console.error('Error ending conversation:', error)

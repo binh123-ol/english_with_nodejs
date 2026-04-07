@@ -8,7 +8,8 @@ import api from '../api/axios'
 export const startGameSession = async (gameId) => {
     try {
         const userId = localStorage.getItem('userId') || '1' // Default user for demo
-        const response = await api.post(`/games/users/${userId}/start/${gameId}`)
+        const response = await api.post(`/games/users/${userId}/start/${gameId}`, {})
+
         return response.data.gameSessionId || response.data.sessionId
     } catch (error) {
         console.error('Error starting game session:', error)
@@ -41,7 +42,8 @@ export const completeGameSession = async (sessionId, score) => {
     }
 
     try {
-        await api.post(`/games/sessions/${sessionId}/complete?score=${score}`)
+        await api.post(`/games/sessions/${sessionId}/complete?score=${score}`, {})
+
         console.log('Game session completed successfully with score:', score)
     } catch (error) {
         console.error('Error completing game session:', error)

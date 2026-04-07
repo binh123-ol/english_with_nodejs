@@ -11,12 +11,18 @@ const api = axios.create({
 // Add a request interceptor
 api.interceptors.request.use(
   (config) => {
+    // Prevent "null" is not valid JSON error by ensuring body is at least {}
+    if (['post', 'put', 'patch'].includes(config.method?.toLowerCase()) && (config.data === null || config.data === undefined)) {
+        config.data = {};
+    }
+
     const token = localStorage.getItem('admin_token')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
     return config
   },
+
   (error) => {
     return Promise.reject(error)
   }

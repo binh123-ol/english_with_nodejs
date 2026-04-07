@@ -61,14 +61,16 @@ export default function Lessons() {
       if (paths.length > 0 && paths.every(p => p.status === 'COMPLETED')) {
          try {
            const examRes = await axios.get(`/exams/users/${user.userId}/recommended`)
-           if (examRes.data) {
-             setRecommendedExam(examRes.data)
+           if (examRes.data && examRes.data.length > 0) {
+             // Backend returns an array, we want the most relevant one
+             setRecommendedExam(examRes.data[0])
              setShowExamPrompt(true)
            }
          } catch (err) {
            console.log("No recommended exam found", err)
          }
       }
+
     } catch (error) {
       console.error('Error fetching learning path:', error)
     }
@@ -148,7 +150,7 @@ export default function Lessons() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
              {learningPath.filter(path => !path.exam).slice(0, 6).map((path, idx) => (
-                <div key={path.pathId} className="group relative">
+                <div key={path.pathId || `path-${idx}`} className="group relative">
                    <div className="absolute -inset-0.5 bg-gradient-to-r from-primary-600 to-blue-600 rounded-3xl blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
                    <div className="relative flex flex-col h-full bg-white p-6 rounded-[1.4rem] border border-gray-100 shadow-sm">
                       <div className="flex items-start justify-between mb-4">
@@ -176,7 +178,7 @@ export default function Lessons() {
                             />
                          </div>
                          <Link
-                            to={path.exam ? `/dashboard/exams/${path.exam.id || path.exam.examId}` : `/dashboard/lessons/${path.lesson?.lessonId}`}
+                            to={path.exam ? `/dashboard/exams/${path.exam.examId || path.exam.id || path.exam._id}` : `/dashboard/lessons/${path.lesson?.lessonId || path.lesson?.id || path.lesson?._id}`}
                             className="flex items-center justify-center w-full py-3 bg-gray-900 text-white rounded-xl font-bold hover:bg-primary-600 transition-all active:scale-95"
                          >
                             {path.status === 'COMPLETED' ? 'Ôn tập lại' : (path.exam ? 'Làm bài thi ngay' : 'Học tiếp ngay')}
@@ -199,10 +201,11 @@ export default function Lessons() {
         
         {filteredLessons.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredLessons.map((lesson) => (
+            {filteredLessons.map((lesson, idx) => (
               <Link
-                key={lesson.lessonId}
+                key={lesson.lessonId || `lesson-${idx}`}
                 to={`/dashboard/lessons/${lesson.lessonId}`}
+
                 className="group card overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 border-none ring-1 ring-gray-100"
               >
                 <div className="aspect-video bg-gray-100 relative overflow-hidden">
@@ -282,11 +285,12 @@ export default function Lessons() {
             
             <div className="bg-primary-50 border border-primary-100/50 p-4 rounded-2xl w-full mb-8 flex flex-col items-center">
               <span className="text-xs font-black text-primary-500 uppercase tracking-widest mb-1">Bài Thi Đề Xuất</span>
-              <span className="font-bold text-gray-900 text-lg">{recommendedExam.title}</span>
+              <span className="font-bold text-gray-900 text-lg">{recommendedExam.title || 'Bài Thi Đề Xuất'}</span>
               <div className="flex gap-4 mt-2 text-sm font-semibold text-gray-500">
-                 <span>Level: {recommendedExam.level}</span>
+                 <span>Level: {formatLevel(recommendedExam.level)}</span>
                  {recommendedExam.target && <span>Mục tiêu: {recommendedExam.target}</span>}
               </div>
+
             </div>
             
             <div className="flex gap-3 w-full">

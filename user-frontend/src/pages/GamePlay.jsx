@@ -51,7 +51,8 @@ export default function GamePlay() {
     if (!user?.userId) return
 
     try {
-      const response = await axios.post(`/games/users/${user.userId}/start/${gameId}`)
+      const response = await axios.post(`/games/users/${user.userId}/start/${gameId}`, {})
+
       setGameSession(response.data)
     } catch (error) {
       console.error('Error starting game:', error)
@@ -74,9 +75,10 @@ export default function GamePlay() {
     }
 
     try {
-      await axios.post(`/games/sessions/${gameSession.gameSessionId}/complete`, null, {
+      await axios.post(`/games/sessions/${gameSession.gameSessionId}/complete`, {}, {
         params: { score: finalScore }
       })
+
 
       // Calculate XP reward
       const xpEarned = Math.floor((game?.xpReward || 0) * (finalScore / 100))
