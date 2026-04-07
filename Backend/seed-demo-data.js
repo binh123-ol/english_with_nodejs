@@ -149,6 +149,7 @@ const seedData = async () => {
         title: `IELTS Academic Full Test - ${level.label}`,
         examType: 'FINAL',
         level: level.value,
+        target: level.label.split('(')[1]?.replace(')', '') || level.label,
         durationMinutes: 60,
         totalScore: 100,
         isActive: true,

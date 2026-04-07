@@ -186,20 +186,128 @@ export const createTemplate = async (req, res) => {
   }
 };
 
+export const getAssessmentQuestions = async (req, res) => {
+  try {
+    const questions = await AssessmentQuestion.find().sort({ orderIndex: 1 });
+    
+    // Group questions by skillType
+    const questionsBySkill = questions.reduce((acc, q) => {
+      if (!acc[q.skillType]) {
+        acc[q.skillType] = [];
+      }
+      acc[q.skillType].push(q);
+      return acc;
+    }, {});
+
+    res.json({ questionsBySkill });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 export const submitAssessment = async (req, res) => {
   try {
     const { assessmentId } = req.params;
+    const userAnswers = req.body; // Array of { questionId, selectedOptionId, textResponse, audioFileUrl }
+
     const assessment = await LevelAssessment.findOne({ assessmentId });
     if (!assessment) return res.status(404).json({ message: 'Assessment not found' });
 
+    // Get all questions to grade
+    const allQuestions = await AssessmentQuestion.find();
+    
+    const skillScores = {
+      LISTENING: { earned: 0, total: 0 },
+      READING: { earned: 0, total: 0 },
+      WRITING: { earned: 0, total: 0 },
+      SPEAKING: { earned: 0, total: 0 },
+      GRAMMAR: { earned: 0, total: 0 },
+      VOCABULARY: { earned: 0, total: 0 }
+    };
+
+    // Calculate scores for each skill
+    allQuestions.forEach(question => {
+      const skill = question.skillType;
+      const points = question.scorePoints || 10;
+      skillScores[skill].total += points;
+
+      const userAnswer = userAnswers.find(ua => ua.questionId === question.questionId);
+      if (!userAnswer) return;
+
+      let isCorrect = false;
+
+      if (question.questionType === 'MULTIPLE_CHOICE') {
+        const selectedOption = question.options.find(opt => 
+          opt._id.toString() === userAnswer.selectedOptionId || 
+          opt.id === userAnswer.selectedOptionId
+        );
+        if (selectedOption && selectedOption.isCorrect) {
+          isCorrect = true;
+        }
+      } else if (question.questionType === 'TRUE_FALSE') {
+        if (userAnswer.textResponse === question.correctAnswerText) {
+          isCorrect = true;
+        }
+      } else if (question.questionType === 'FILL_BLANK' || question.questionType === 'TEXT_INPUT') {
+        // Standard check for short answers, for WRITING/SPEAKING we might just give partial credit or use AI
+        if (question.correctAnswerText && userAnswer.textResponse) {
+          if (userAnswer.textResponse.toLowerCase().trim() === question.correctAnswerText.toLowerCase().trim()) {
+            isCorrect = true;
+          }
+        } else if (question.skillType === 'WRITING' || question.skillType === 'SPEAKING') {
+          // For now, give full points if they answered anything for writing/speaking demo
+          if (userAnswer.textResponse || userAnswer.audioFileUrl) {
+            isCorrect = true;
+          }
+        }
+      }
+
+      if (isCorrect) {
+        skillScores[skill].earned += points;
+      }
+    });
+
+    // Calculate percentages
+    const calculatePercent = (skill) => {
+      const { earned, total } = skillScores[skill];
+      return total > 0 ? (earned / total) * 100 : 0;
+    };
+
+    assessment.listeningScore = calculatePercent('LISTENING');
+    assessment.readingScore = calculatePercent('READING');
+    assessment.writingScore = calculatePercent('WRITING');
+    assessment.speakingScore = calculatePercent('SPEAKING');
+    assessment.grammarScore = calculatePercent('GRAMMAR');
+    assessment.vocabularyScore = calculatePercent('VOCABULARY');
+
+    // Overall score as average of available skills
+    const scoresArray = Object.values(skillScores).filter(s => s.total > 0);
+    const totalEarned = scoresArray.reduce((sum, s) => sum + s.earned, 0);
+    const totalPossible = scoresArray.reduce((sum, s) => sum + s.total, 0);
+    
+    assessment.overallScore = totalPossible > 0 ? (totalEarned / totalPossible) * 100 : 0;
+
+    // Determine level: 0-20: A1(0), 21-40: A2(1), 41-60: B1(2), 61-80: B2(3), 81-90: C1(4), 91-100: C2(5)
+    let level = 0;
+    if (assessment.overallScore > 90) level = 5;
+    else if (assessment.overallScore > 80) level = 4;
+    else if (assessment.overallScore > 60) level = 3;
+    else if (assessment.overallScore > 40) level = 2;
+    else if (assessment.overallScore > 20) level = 1;
+
+    assessment.overallLevel = level;
     assessment.completedAt = new Date();
-    assessment.overallScore = 70; // Hypo
-    assessment.overallLevel = 2; // Intermediate
     
     await assessment.save();
-    await User.findByIdAndUpdate(assessment.user, { assessmentCompleted: true, currentLevel: 2 });
+
+    await User.findByIdAndUpdate(assessment.user, { 
+      assessmentCompleted: true, 
+      currentLevel: level 
+    });
+
     res.json(assessment);
   } catch (error) {
+    console.error('Error submitting assessment:', error);
     res.status(500).json({ message: error.message });
   }
 };

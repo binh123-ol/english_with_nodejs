@@ -10,6 +10,7 @@ import {
   getAssessmentsByUser,
   getLatestAssessment,
   startAssessment,
+  getAssessmentQuestions,
   submitAssessment 
 } from '../controllers/assessmentController.js';
 import { protect, adminOnly } from '../middlewares/authMiddleware.js';
@@ -33,6 +34,7 @@ router.get('/users/:userId/latest', protect, getLatestAssessment);
 router.post('/users/:userId', protect, startAssessment);
 
 // User endpoints (existing)
+router.get('/:assessmentId/questions', protect, getAssessmentQuestions);
 router.post('/:assessmentId/submit', protect, submitAssessment);
 
 export default router;
